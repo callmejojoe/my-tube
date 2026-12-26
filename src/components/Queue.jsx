@@ -2,49 +2,40 @@ import React, { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 
 export default function Queue() {
-  const { queueState } = useContext(AppContext);
+  const { queueState, themeState } = useContext(AppContext);
+  const { styles } = themeState;
   const { queue } = queueState;
   
   const jobs = Object.entries(queue);
 
   return (
-    <div className='main' style={{ width: '100%', maxWidth: '680px', alignSelf: 'center' }}>
-      <h1 className='titl'>Queue</h1>
+    <div className={`${styles.main} ${styles.listPage}`}>
+      <h1 className={styles.titl}>Queue</h1>
       {jobs.length === 0 ? (
-        <p style={{ opacity: 0.6 }}>No active downloads. Start one from the Home page.</p>
+        <p className={styles.emptyText}>No active downloads. Start one from the Home page.</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', width: '100%', marginTop: '1rem' }}>
+        <div className={styles.jobList}>
           {jobs.map(([jobId, job]) => (
-            <div key={jobId} style={{
-              background: 'var(--secondarycolor)',
-              color: 'var(--primarycolor)',
-              padding: '1.25rem',
-              border: '2px solid var(--secondarycolor)',
-              boxShadow: 'var(--secondarycolor) 4px 4px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.75rem',
-              textAlign: 'left',
-            }}>
+            <div key={jobId} className={styles.jobCard}>
               {/* Filename / Title */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span className={`status-dot ${job.status || 'downloading'}`}></span>
-                <span style={{ fontWeight: 'bold', fontSize: '0.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div className={styles.jobTitleRow}>
+                <span className={`${styles.statusDot} ${styles[job.status] || styles.downloading}`}></span>
+                <span className={styles.itemTitle}>
                   {job.filename || 'Downloading...'}
                 </span>
               </div>
 
               {/* Progress Bar */}
-              <div className="progress-bar-bg">
-                <div className="progress-bar-fill" style={{ width: `${job.progress || 0}%` }}></div>
+              <div className={styles.progressBarBg}>
+                <div className={styles.progressBarFill} style={{ width: `${job.progress || 0}%` }}></div>
               </div>
 
               {/* Progress % + status */}
-              <div className="progress-text">
-                <span style={{ opacity: 0.75, fontSize: '0.8rem', fontFamily: 'monospace' }}>
+              <div className={styles.progressText}>
+                <span className={styles.jobLog}>
                   {job.log || 'Starting...'}
                 </span>
-                <span style={{ fontWeight: 'bold' }}>{Math.round(job.progress || 0)}%</span>
+                <span className={styles.jobPercent}>{Math.round(job.progress || 0)}%</span>
               </div>
             </div>
           ))}

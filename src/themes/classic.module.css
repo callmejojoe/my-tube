@@ -1,0 +1,545 @@
+/* Classic theme: the original flat, hard-shadow look.
+   Every theme module must define the same class names as this one. */
+
+/* Applied to <html> by themeManager.js */
+.root {
+  --primarycolor: #eae2d5;
+  --secondarycolor: #28272e;
+  --accentcolor: #8549d3;
+
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  background-color: var(--primarycolor);
+  color: var(--secondarycolor);
+}
+
+.appContainer {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 250px;
+  background-color: var(--secondarycolor);
+  padding: 2rem 1rem;
+  gap: 1rem;
+  z-index: 10;
+  /* box-shadow: 1px 0px 100px var(--secondarycolor); */
+}
+
+.sidebarBtn {
+  background-color: transparent;
+  color: var(--primarycolor);
+  border: 2px solid var(--accentcolor);
+  padding: 0.75rem 1rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+  border-radius: 0;
+  font-family: inherit;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  box-shadow: var(--primarycolor) 4px 4px;
+}
+
+.sidebarBtn:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.sidebarBtn:hover {
+  background-color: var(--accentcolor);
+  border-color: var(--accentcolor);
+  color: var(--primarycolor);
+}
+
+.sidebarBtn.active {
+  background-color: var(--accentcolor);
+  border-color: var(--accentcolor);
+  color: var(--primarycolor);
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.contentContainer {
+  flex: 1;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.titl {
+  font-size: 4rem;
+  font-family: 'Limelight', serif;
+  background-color: var(--accentcolor);
+  color: var(--primarycolor);
+  padding: 0.5rem 2rem;
+  border-radius: 0;
+  margin-bottom: 2rem;
+}
+
+.urlsec {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.urlbox {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 2px solid var(--secondarycolor);
+  border-radius: 0;
+  width: 300px;
+  box-shadow: #28272e 4px 4px;
+}
+
+.fetchit button {
+  background-color: var(--accentcolor);
+  color: var(--primarycolor);
+  /* border: none; */
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 0;
+  transition: opacity ease 1s;
+  transform: translate(4px, 4px);
+  border: 1px solid var(--secondarycolor);
+}
+
+.fetchit button:hover {
+  opacity: 0.9;
+  box-shadow: var(--secondarycolor) 4px 4px;
+  transform: translate(0px, 0px);
+}
+
+.fetchit button:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.fetchit button:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.globalError {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: rgba(255, 61, 0, 0.1);
+  border: 1px solid #ff3d00;
+  color: #ff3d00;
+  width: 100%;
+  max-width: 600px;
+}
+
+.downloaderCard {
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 600px;
+  background-color: var(--secondarycolor);
+  color: var(--primarycolor);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  text-align: left;
+  border: 2px solid var(--secondarycolor);
+  box-shadow: var(--secondarycolor) 4px 4px;
+}
+
+.infoRow {
+  display: flex;
+  gap: 1rem;
+}
+
+.thumb {
+  width: 160px;
+  height: 90px;
+  object-fit: cover;
+  border: 2px solid var(--primarycolor);
+}
+
+.thumbPlaceholder {
+  width: 160px;
+  height: 90px;
+  border: 2px solid var(--primarycolor);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.meta h2 {
+  font-family: inherit;
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.meta p {
+  font-size: 0.9rem;
+  margin: 0 0 0.25rem 0;
+  opacity: 0.8;
+}
+
+.formatSec {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formatSelect {
+  padding: 0.75rem;
+  background-color: transparent;
+  color: var(--primarycolor);
+  border: 2px solid var(--primarycolor);
+  border-radius: 0;
+  font-size: 1rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.formatSelect option {
+  background-color: var(--secondarycolor);
+  color: var(--primarycolor);
+}
+
+.dlBtn {
+  background-color: var(--accentcolor);
+  color: var(--primarycolor);
+  border: 2px solid var(--secondarycolor);
+  padding: 1rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 0;
+  transition: opacity ease 0.2s, transform 0.1s, box-shadow 0.1s;
+  box-shadow: var(--secondarycolor) 4px 4px;
+  transform: translate(0px, 0px);
+}
+
+.dlBtn:hover {
+  opacity: 0.9;
+}
+
+.dlBtn:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.dlBtn:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.progressWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.progressBarBg {
+  width: 100%;
+  height: 8px;
+  background-color: transparent;
+  border: 1px solid var(--primarycolor);
+}
+
+.progressBarFill {
+  height: 100%;
+  background-color: var(--accentcolor);
+  transition: width 0.3s linear;
+}
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.statusDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background-color: #555;
+  border-radius: 0;
+}
+
+.statusDot.downloading {
+  background-color: #39ff14;
+  animation: blink 1s infinite;
+}
+
+.statusDot.done {
+  background-color: #39ff14;
+}
+
+.statusDot.error {
+  background-color: #ff3d00;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.logBox {
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 2px solid var(--primarycolor);
+  padding: 0.5rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+  height: 120px;
+  overflow-y: auto;
+  word-break: break-all;
+}
+
+.doneBanner, .errorBanner {
+  padding: 1rem;
+  font-size: 0.9rem;
+  border: 2px solid transparent;
+}
+
+.doneBanner {
+  background-color: rgba(57, 255, 20, 0.1);
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.errorBanner {
+  background-color: rgba(255, 61, 0, 0.1);
+  border-color: #ff3d00;
+  color: #ff3d00;
+}
+
+.emoji {
+  font-size: inherit;
+}
+
+.playlistThumb {
+  flex-direction: column;
+}
+
+.playlistThumbLabel {
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.progressNote {
+  justify-content: center;
+}
+
+/* Queue and History pages */
+
+.listPage {
+  width: 100%;
+  max-width: 680px;
+  align-self: center;
+}
+
+.emptyText {
+  opacity: 0.6;
+}
+
+.jobList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.jobCard {
+  background: var(--secondarycolor);
+  color: var(--primarycolor);
+  padding: 1.25rem;
+  border: 2px solid var(--secondarycolor);
+  box-shadow: var(--secondarycolor) 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.jobTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.itemTitle {
+  font-weight: bold;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jobLog {
+  opacity: 0.75;
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+
+.jobPercent {
+  font-weight: bold;
+}
+
+.historyActions {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.clearBtn {
+  background: transparent;
+  color: var(--accentcolor);
+  border: 2px solid var(--accentcolor);
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.historyCard {
+  background: var(--secondarycolor);
+  color: var(--primarycolor);
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--secondarycolor);
+  box-shadow: var(--secondarycolor) 4px 4px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+}
+
+.historyIcon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.historyInfo {
+  flex: 1;
+  overflow: hidden;
+}
+
+.historyDate {
+  font-size: 0.78rem;
+  opacity: 0.6;
+  margin-top: 0.2rem;
+}
+
+.historyError {
+  font-size: 0.8rem;
+  color: #ff3d00;
+  margin-top: 0.25rem;
+}
+
+.statusPill {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid currentColor;
+  font-size: 0.78rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.statusPill.done {
+  color: #39ff14;
+}
+
+.statusPill.error {
+  color: #ff3d00;
+}
+
+/* Settings page */
+
+.settingGroup {
+  width: 100%;
+  min-width: 0;
+  max-width: 600px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-align: left;
+}
+
+.settingLabel {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.themeOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.themeOption {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--secondarycolor);
+  color: var(--primarycolor);
+  border: 2px solid var(--secondarycolor);
+  box-shadow: var(--secondarycolor) 4px 4px;
+  cursor: pointer;
+}
+
+.themeOption:has(input:checked) {
+  background-color: var(--accentcolor);
+}
+
+.themeOption:has(input:focus-visible) {
+  outline: 2px solid var(--accentcolor);
+  outline-offset: 6px;
+}
+
+.themeRadio {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--primarycolor);
+  cursor: pointer;
+}
+
+.themeName {
+  display: block;
+  font-weight: bold;
+}
+
+.themeDescription {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

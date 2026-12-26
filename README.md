@@ -110,13 +110,17 @@ Completed binaries will be outputted to the `out/` directory.
     - 📄 [PlaylistCard.jsx](file:///home/joejo/repos/my-tube/src/components/PlaylistCard.jsx) — Playlist downloader.
     - 📄 [Queue.jsx](file:///home/joejo/repos/my-tube/src/components/Queue.jsx) — View active concurrent download progress.
     - 📄 [History.jsx](file:///home/joejo/repos/my-tube/src/components/History.jsx) — Download log with clean status flags.
-    - 📄 [Settings.jsx](file:///home/joejo/repos/my-tube/src/components/Settings.jsx) — Application settings.
+    - 📄 [Settings.jsx](file:///home/joejo/repos/my-tube/src/components/Settings.jsx) — Theme picker.
   - 📁 [context/](file:///home/joejo/repos/my-tube/src/context) — Context providers.
     - 📄 [AppContext.jsx](file:///home/joejo/repos/my-tube/src/context/AppContext.jsx) — Global state engine.
   - 📄 [main.js](file:///home/joejo/repos/my-tube/src/main.js) — Electron main entry point.
   - 📄 [preload.js](file:///home/joejo/repos/my-tube/src/preload.js) — IPC Context Bridge.
   - 📄 [downloader.js](file:///home/joejo/repos/my-tube/src/downloader.js) — Spawns and manages `yt-dlp` processes.
-  - 📄 [index.css](file:///home/joejo/repos/my-tube/src/index.css) — Custom premium styles.
+  - 📁 [themes/](file:///home/joejo/repos/my-tube/src/themes) — One CSS module per theme, plus the switcher.
+    - 📄 [themeManager.js](file:///home/joejo/repos/my-tube/src/themes/themeManager.js) — Theme list, switching and saving the choice.
+    - 📄 [classic.module.css](file:///home/joejo/repos/my-tube/src/themes/classic.module.css) — Original theme.
+    - 📄 [neumorphism.module.css](file:///home/joejo/repos/my-tube/src/themes/neumorphism.module.css) — Soft UI theme.
+  - 📄 [index.css](file:///home/joejo/repos/my-tube/src/index.css) — Theme-independent reset.
 - 📄 [package.json](file:///home/joejo/repos/my-tube/package.json) — Node.js manifest and scripts.
 - 📄 [forge.config.js](file:///home/joejo/repos/my-tube/forge.config.js) — Electron Forge packaging configuration.
 

@@ -4,7 +4,8 @@ import { AppContext } from '../context/AppContext';
 export default function PlaylistCard({ videoInfo }) {
   const [format, setFormat] = useState(videoInfo.formats[0]?.id || 'bestvideo[height<=1080]+bestaudio/best');
   
-  const { homeState, queueState, historyState } = useContext(AppContext);
+  const { homeState, queueState, historyState, themeState } = useContext(AppContext);
+  const { styles } = themeState;
   const { activeJobId, setActiveJobId, downloadFetchId, setDownloadFetchId, fID, setFID } = homeState;
   const { queue, setQueue } = queueState;
   const { history } = historyState;
@@ -49,35 +50,35 @@ export default function PlaylistCard({ videoInfo }) {
   const isError = jobBelongsToThisFetch && history.some(h => h.jobId === activeJobId && h.status === 'error');
 
   return (
-    <div className="downloader-card">
-      <div className="info-row">
-        <div className="thumb-placeholder" style={{ background: 'var(--accent-primary)', display: 'flex', flexDirection: 'column' }}>
-           <span style={{ fontSize: '2rem' }}>🗂️</span>
-           <span style={{ fontSize: '0.8rem', marginTop: '0.5rem' }}>Playlist</span>
+    <div className={styles.downloaderCard}>
+      <div className={styles.infoRow}>
+        <div className={`${styles.thumbPlaceholder} ${styles.playlistThumb}`}>
+           <span className={styles.emoji}>🗂️</span>
+           <span className={styles.playlistThumbLabel}>Playlist</span>
         </div>
-        <div className="meta">
+        <div className={styles.meta}>
           <h2>{videoInfo.title}</h2>
-          <p>↑ {videoInfo.uploader}</p>
-          <p>📺 {videoInfo.entriesCount} Items</p>
+          <p><span className={styles.emoji}>↑ </span>{videoInfo.uploader}</p>
+          <p><span className={styles.emoji}>📺 </span>{videoInfo.entriesCount} Items</p>
         </div>
       </div>
       
-      <div className="format-sec">
-        <select value={format} onChange={(e) => setFormat(e.target.value)} className="format-select">
+      <div className={styles.formatSec}>
+        <select value={format} onChange={(e) => setFormat(e.target.value)} className={styles.formatSelect}>
           {videoInfo.formats.map(f => (
             <option key={f.id} value={f.id}>{f.label}</option>
           ))}
         </select>
-        <button onClick={startDownload} disabled={isDownloading || isDone} className="dl-btn">
+        <button onClick={startDownload} disabled={isDownloading || isDone} className={styles.dlBtn}>
           {isDownloading ? 'Downloading...' : isDone ? 'Downloaded' : 'Download All'}
         </button>
       </div>
 
       {isDownloading && (
-        <div className="progress-wrap">
-          <div className="progress-text" style={{ justifyContent: 'center' }}>
+        <div className={styles.progressWrap}>
+          <div className={`${styles.progressText} ${styles.progressNote}`}>
             <span>
-              <span className={`status-dot downloading`}></span>
+              <span className={`${styles.statusDot} ${styles.downloading}`}></span>
               Downloading playlist concurrently. Check the Queue tab for detailed progress.
             </span>
           </div>
@@ -85,14 +86,14 @@ export default function PlaylistCard({ videoInfo }) {
       )}
       
       {isDone && (
-        <div className="progress-wrap">
-          <div className="done-banner">✓ Playlist download complete</div>
+        <div className={styles.progressWrap}>
+          <div className={styles.doneBanner}>✓ Playlist download complete</div>
         </div>
       )}
 
       {isError && (
-        <div className="progress-wrap">
-           <div className="error-banner">✗ Failed to download playlist</div>
+        <div className={styles.progressWrap}>
+           <div className={styles.errorBanner}>✗ Failed to download playlist</div>
         </div>
       )}
     </div>

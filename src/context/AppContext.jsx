@@ -1,8 +1,19 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useLayoutEffect } from 'react';
+import { applyTheme, getStoredThemeId, getTheme, storeThemeId } from '../themes/themeManager';
 
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
+  // Theme state
+  const [themeId, setThemeId] = useState(getStoredThemeId);
+  const { styles } = getTheme(themeId);
+
+  // Layout effect so the page never paints with the wrong theme
+  useLayoutEffect(() => {
+    applyTheme(themeId);
+    storeThemeId(themeId);
+  }, [themeId]);
+
   // Home page state
   const [url, setUrl] = useState('');
   const [videoInfo, setVideoInfo] = useState(null);
@@ -95,7 +106,8 @@ export const AppProvider = ({ children }) => {
         setFID,
       },
       queueState: { queue, setQueue },
-      historyState: { history, setHistory }
+      historyState: { history, setHistory },
+      themeState: { themeId, setThemeId, styles }
     }}>
       {children}
     </AppContext.Provider>

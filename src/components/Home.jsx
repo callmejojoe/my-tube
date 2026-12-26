@@ -4,7 +4,8 @@ import PlaylistCard from './PlaylistCard';
 import { AppContext } from '../context/AppContext';
 
 export default function Home() {
-  const { homeState } = useContext(AppContext);
+  const { homeState, themeState } = useContext(AppContext);
+  const { styles } = themeState;
   const { url, setUrl, videoInfo, setVideoInfo, loadingInfo, setLoadingInfo, globalError, setGlobalError, fID, setFID } = homeState;
 
   useEffect(() => {
@@ -36,26 +37,26 @@ export default function Home() {
   };
 
   return (
-    <div className='main'>
-      <h1 className='titl'>My Tube</h1>
+    <div className={styles.main}>
+      <h1 className={styles.titl}>My Tube</h1>
 
-      <div className='urlsec'>
+      <div className={styles.urlsec}>
         <input
           type="text"
-          className="urlbox"
+          className={styles.urlbox}
           placeholder="paste yt url tehe"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleFetch()}
         />
-        <span className='fetchit'>
+        <span className={styles.fetchit}>
           <button onClick={handleFetch} disabled={loadingInfo}>
             {loadingInfo ? 'Fetching...' : 'Fetch boi'}
           </button>
         </span>
       </div>
 
-      {globalError && <div className="global-error">{globalError}</div>}
+      {globalError && <div className={styles.globalError}>{globalError}</div>}
 
       {videoInfo && (
         videoInfo.isPlaylist ? (

@@ -4,7 +4,8 @@ import { AppContext } from '../context/AppContext';
 export default function DownloaderCard({ videoInfo }) {
   const [format, setFormat] = useState(videoInfo.formats[0]?.id || 'best');
 
-  const { queueState, homeState, historyState } = useContext(AppContext);
+  const { queueState, homeState, historyState, themeState } = useContext(AppContext);
+  const { styles } = themeState;
   const { queue, setQueue } = queueState;
   const { history } = historyState;
   const { activeJobId, setActiveJobId, downloadFetchId, setDownloadFetchId, fID, setFID } = homeState;
@@ -48,59 +49,59 @@ export default function DownloaderCard({ videoInfo }) {
   const isError = historyJob && historyJob.status === 'error';
 
   return (
-    <div className="downloader-card">
-      <div className="info-row">
+    <div className={styles.downloaderCard}>
+      <div className={styles.infoRow}>
         {videoInfo.thumbnail ? (
-          <img src={videoInfo.thumbnail} alt="Thumbnail" className="thumb" />
+          <img src={videoInfo.thumbnail} alt="Thumbnail" className={styles.thumb} />
         ) : (
-          <div className="thumb-placeholder">🎬</div>
+          <div className={styles.thumbPlaceholder}><span className={styles.emoji}>🎬</span></div>
         )}
-        <div className="meta">
+        <div className={styles.meta}>
           <h2>{videoInfo.title}</h2>
-          <p>↑ {videoInfo.uploader}</p>
-          <p>⏱ {videoInfo.duration}</p>
+          <p><span className={styles.emoji}>↑ </span>{videoInfo.uploader}</p>
+          <p><span className={styles.emoji}>⏱ </span>{videoInfo.duration}</p>
         </div>
       </div>
 
-      <div className="format-sec">
-        <select value={format} onChange={(e) => setFormat(e.target.value)} className="format-select">
+      <div className={styles.formatSec}>
+        <select value={format} onChange={(e) => setFormat(e.target.value)} className={styles.formatSelect}>
           {videoInfo.formats.map(f => (
             <option key={f.id} value={f.id}>{f.label}</option>
           ))}
         </select>
-        <button onClick={startDownload} disabled={isDownloading || realDone} className="dl-btn">
+        <button onClick={startDownload} disabled={isDownloading || realDone} className={styles.dlBtn}>
           {isDownloading ? 'Downloading...' : realDone ? 'Downloaded' : 'Download'}
         </button>
       </div>
 
       {isDownloading && (
-        <div className="progress-wrap">
-          <div className="progress-bar-bg">
-            <div className="progress-bar-fill" style={{ width: `${activeJob.progress || 0}%` }}></div>
+        <div className={styles.progressWrap}>
+          <div className={styles.progressBarBg}>
+            <div className={styles.progressBarFill} style={{ width: `${activeJob.progress || 0}%` }}></div>
           </div>
-          <div className="progress-text">
+          <div className={styles.progressText}>
             <span>
-              <span className={`status-dot downloading`}></span>
+              <span className={`${styles.statusDot} ${styles.downloading}`}></span>
               Downloading...
             </span>
             <span>{Math.round(activeJob.progress || 0)}%</span>
           </div>
 
-          <div className="log-box">
+          <div className={styles.logBox}>
             <div>{activeJob.log || 'Starting download...'}</div>
           </div>
         </div>
       )}
 
       {isDone && (
-        <div className="progress-wrap">
-          <div className="done-banner">✓ Download complete — saved to ~/Downloads/Mytube/</div>
+        <div className={styles.progressWrap}>
+          <div className={styles.doneBanner}>✓ Download complete — saved to ~/Downloads/Mytube/</div>
         </div>
       )}
 
       {isError && (
-        <div className="progress-wrap">
-          <div className="error-banner">✗ {historyJob?.error || 'Download failed.'}</div>
+        <div className={styles.progressWrap}>
+          <div className={styles.errorBanner}>✗ {historyJob?.error || 'Download failed.'}</div>
         </div>
       )}
     </div>

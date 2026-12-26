@@ -2,7 +2,8 @@ import React, { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 
 export default function History() {
-  const { historyState } = useContext(AppContext);
+  const { historyState, themeState } = useContext(AppContext);
+  const { styles } = themeState;
   const { history, setHistory } = historyState;
 
   const clearHistory = () => {
@@ -15,69 +16,42 @@ export default function History() {
   };
 
   return (
-    <div className='main' style={{ width: '100%', maxWidth: '680px', alignSelf: 'center' }}>
-      <h1 className='titl'>History</h1>
+    <div className={`${styles.main} ${styles.listPage}`}>
+      <h1 className={styles.titl}>History</h1>
       {history.length === 0 ? (
-        <p style={{ opacity: 0.6 }}>No downloads yet. Completed downloads will appear here.</p>
+        <p className={styles.emptyText}>No downloads yet. Completed downloads will appear here.</p>
       ) : (
         <>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', width: '100%', marginBottom: '1rem' }}>
-            <button onClick={clearHistory} style={{
-              background: 'transparent',
-              color: 'var(--accentcolor)',
-              border: '2px solid var(--accentcolor)',
-              padding: '0.4rem 1rem',
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-              fontWeight: 'bold',
-              fontSize: '0.85rem',
-              transition: 'all 0.15s',
-            }}>
+          <div className={styles.historyActions}>
+            <button onClick={clearHistory} className={styles.clearBtn}>
               Clear History
             </button>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
+          <div className={styles.historyList}>
             {history.map((item, idx) => (
-              <div key={idx} style={{
-                background: 'var(--secondarycolor)',
-                color: 'var(--primarycolor)',
-                padding: '1rem 1.25rem',
-                border: '2px solid var(--secondarycolor)',
-                boxShadow: 'var(--secondarycolor) 4px 4px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '1rem',
-                textAlign: 'left',
-              }}>
+              <div key={idx} className={styles.historyCard}>
                 {/* Status icon */}
-                <span style={{ fontSize: '1.5rem', flexShrink: 0 }}>
+                <span className={styles.historyIcon}>
                   {item.status === 'done' ? '✓' : '✗'}
                 </span>
 
                 {/* File info */}
-                <div style={{ flex: 1, overflow: 'hidden' }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '0.95rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div className={styles.historyInfo}>
+                  <div className={styles.itemTitle}>
                     {item.filename || 'Unknown File'}
                   </div>
-                  <div style={{ fontSize: '0.78rem', opacity: 0.6, marginTop: '0.2rem' }}>
+                  <div className={styles.historyDate}>
                     {formatDate(item.timestamp)}
                   </div>
                   {item.status === 'error' && item.error && (
-                    <div style={{ fontSize: '0.8rem', color: '#ff3d00', marginTop: '0.25rem' }}>
+                    <div className={styles.historyError}>
                       {item.error}
                     </div>
                   )}
                 </div>
 
                 {/* Status pill */}
-                <span style={{
-                  padding: '0.25rem 0.75rem',
-                  border: `1px solid ${item.status === 'done' ? '#39ff14' : '#ff3d00'}`,
-                  color: item.status === 'done' ? '#39ff14' : '#ff3d00',
-                  fontSize: '0.78rem',
-                  fontWeight: 'bold',
-                  flexShrink: 0,
-                }}>
+                <span className={`${styles.statusPill} ${item.status === 'done' ? styles.done : styles.error}`}>
                   {item.status === 'done' ? 'DONE' : 'FAILED'}
                 </span>
               </div>
