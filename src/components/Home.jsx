@@ -1,10 +1,12 @@
 import React, { useContext, useEffect } from 'react';
 import DownloaderCard from './DownloaderCard';
 import PlaylistCard from './PlaylistCard';
+import ToolNotice from './ToolNotice';
 import { AppContext } from '../context/AppContext';
 
 export default function Home() {
-  const { homeState, themeState } = useContext(AppContext);
+  const { homeState, themeState, toolsState } = useContext(AppContext);
+  const ready = !!toolsState.status?.active;
   const { styles } = themeState;
   const { url, setUrl, videoInfo, setVideoInfo, loadingInfo, setLoadingInfo, globalError, setGlobalError, fID, setFID } = homeState;
 
@@ -16,12 +18,12 @@ export default function Home() {
   }, []);
 
   const handleFetch = async () => {
-    if (!url.trim()) return;
+    if (!url.trim() || !ready) return;
     setLoadingInfo(true);
     setGlobalError('');
     setVideoInfo(null);
     try {
-      const info = await window.electronAPI.fetchInfo(url.trim());
+      const info = await window.electronAPI.fetchInfo({ url: url.trim(), toolSource: toolsState.source });
       if (info.error) {
         setGlobalError(info.error);
       } else {
@@ -34,6 +36,7 @@ export default function Home() {
       setGlobalError('Failed to fetch info: ' + e.message);
     }
     setLoadingInfo(false);
+    toolsState.refresh(); // System mode may have just pip-installed yt-dlp
   };
 
   return (
@@ -50,11 +53,13 @@ export default function Home() {
           onKeyDown={(e) => e.key === 'Enter' && handleFetch()}
         />
         <span className={styles.fetchit}>
-          <button onClick={handleFetch} disabled={loadingInfo}>
+          <button onClick={handleFetch} disabled={loadingInfo || !ready}>
             {loadingInfo ? 'Fetching...' : 'Fetch boi'}
           </button>
         </span>
       </div>
+
+      <ToolNotice />
 
       {globalError && <div className={styles.globalError}>{globalError}</div>}
 

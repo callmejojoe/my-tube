@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 import { themes } from '../themes/themeManager';
+import ToolSettings from './ToolSettings';
 
 export default function Settings() {
   const { themeId, setThemeId, styles } = useContext(AppContext).themeState;
@@ -30,6 +31,8 @@ export default function Settings() {
           ))}
         </div>
       </fieldset>
+
+      <ToolSettings />
     </div>
   );
 }

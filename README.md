@@ -2,129 +2,184 @@
 
 # 📺 My-Tube
 
-### *A Sleek, Modern Desktop YouTube Downloader Built on Electron & React*
+**A desktop YouTube video and audio downloader built with Electron, React and yt-dlp.**
 
-[![Vite](https://img.shields.io/badge/Vite-5.4.21-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React](https://img.shields.io/badge/React-19.2.6-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Electron](https://img.shields.io/badge/Electron-42.0.1-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![yt-dlp](https://img.shields.io/badge/Engine-yt--dlp-red?style=for-the-badge&logo=youtube&logoColor=white)](https://github.com/yt-dlp/yt-dlp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
-<p align="center">
-  A high-performance YouTube video and audio downloader for your desktop.
-  Powered by the modern combination of <b>Vite</b>, <b>React</b>, and <b>Electron</b>, with <b>yt-dlp</b> running the heavy lifting in the background.
-</p>
-
-[✨ Features](#-features) • [⚙️ How It Works](#️-how-it-works) • [🚀 Quick Start](#-quick-start) • [📂 Project Structure](#-project-structure)
+[About](#about) • [Tech Stack](#tech-stack) • [Installation](#installation) • [Platform Support](#platform-support) • [Architecture](#architecture)
 
 </div>
 
 ---
 
-## ✨ Features
+## About
 
-- **⚡ Easy Media Extraction**: Just paste any YouTube video or playlist URL and hit "Fetch" to load rich details.
-- **📥 Format & Quality Control**:
-  - Download high-definition video up to **1080p**.
-  - Extract premium high-quality audio files (M4A and best quality formats).
-- **📂 Playlist Downloader**: Batch-download entire playlists concurrently. It automatically adapts download speed/concurrency to optimize network bandwidth.
-- **📈 Live Progress Updates**: See live percentage progress bars, download speed metrics, active output logs, and job statuses.
-- **🕒 Download History**: Locally persist a list of completed or failed downloads with timestamps.
-- **🛡️ Self-Healing Dependencies**: The backend automatically looks for `yt-dlp` on your system. If missing, it attempts to install it automatically using `pip3`.
+Paste a YouTube video or playlist link, pick a format and download. My-Tube runs yt-dlp in the background, so you don't need the command line.
 
----
+- **Video** up to the best available quality, or capped at 1080p, 720p or 480p (playlists: 1080p or 720p).
+- **Audio** as M4A or MP3, or the best original audio stream for single videos.
+- **Playlists** download up to 3 items at once, dropping to 1 on slow connections (under 1 MiB/s).
+- **Queue and History** pages show live progress and keep a record of finished and failed downloads.
+- **Self-contained tools**: on first launch the app can download its own yt-dlp, ffmpeg, ffprobe and Deno (about 150 MB).
+- **Themes**: Classic and Neumorphism.
 
-## ⚙️ How It Works
-
-My-Tube leverages Electron's secure architecture to separate the rendering frontend from the operating system backend.
-
-```mermaid
-graph TD
-    A[React Frontend] -->|UI Actions / URLs| B(preload.js Bridge)
-    B -->|IPC Invocation| C[Electron Main Process]
-    C -->|Spawns Child Process| D[yt-dlp CLI]
-    D -->|Download Stream / Log Output| C
-    C -->|IPC Progress Callback| B
-    B -->|Update State| A
-```
-
-### Key Components:
-1. **Frontend UI (Renderer)**: Developed using React and styled with custom modern dark-theme CSS.
-   - [App.jsx](file:///home/joejo/repos/my-tube/src/App.jsx) routes the application's tabs: Home, Queue, History, and Settings.
-   - [AppContext.jsx](file:///home/joejo/repos/my-tube/src/context/AppContext.jsx) manages global state, including active queues and historical downloads.
-   - User inputs are handled by [Home.jsx](file:///home/joejo/repos/my-tube/src/components/Home.jsx), which passes URLs to the downloader components:
-     - [DownloaderCard.jsx](file:///home/joejo/repos/my-tube/src/components/DownloaderCard.jsx) for single videos.
-     - [PlaylistCard.jsx](file:///home/joejo/repos/my-tube/src/components/PlaylistCard.jsx) for playlist batches.
-2. **IPC Bridge**: Exposes system-level functions to React in a secure manner.
-   - [preload.js](file:///home/joejo/repos/my-tube/src/preload.js) defines the `window.electronAPI` interface.
-3. **OS Integration (Main Process)**:
-   - [main.js](file:///home/joejo/repos/my-tube/src/main.js) initializes the application window and registers native API event listeners.
-   - [downloader.js](file:///home/joejo/repos/my-tube/src/downloader.js) handles direct communication with `yt-dlp`. It spawns shell child-processes, reads terminal outputs, and reports live progress back to the renderer.
+Files are saved to `Downloads/Mytube/video` and `Downloads/Mytube/audio` in your home folder. Playlists get their own subfolder.
 
 ---
 
-## 🚀 Quick Start
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Desktop shell | Electron 42 |
+| UI | React 19 with Context for state |
+| Styling | CSS Modules, one per theme |
+| Build tool | Vite 5 |
+| Packaging | Electron Forge (Squirrel, ZIP, deb, rpm) |
+| Download engine | yt-dlp |
+| Media processing | FFmpeg and ffprobe |
+| JavaScript runtime for yt-dlp | Deno |
+| Archive unpacking | fflate |
+
+---
+
+## Installation
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+)
-- [Python 3](https://www.python.org/) with `pip` (required for automatic `yt-dlp` installation)
-- [FFmpeg](https://ffmpeg.org/) (recommended for merging video and audio formats)
 
-### Installation
-1. Clone the repository and navigate to the directory:
-   ```bash
-   git clone https://github.com/callmejojoe/my-tube.git
-   cd my-tube
-   ```
-2. Install npm dependencies:
-   ```bash
-   npm install
-   ```
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) **24 LTS**. With Node 26, `npm run package` and `npm run make` stop silently and produce nothing.
 
-### Development
-Launch the Electron application in hot-reloading development mode:
+### Run from source
+
 ```bash
+git clone https://github.com/callmejojoe/my-tube.git
+cd my-tube
+npm install
 npm start
 ```
 
-### Build & Package
-Package the application into an executable:
+On first launch, click **Download** to fetch the app's tools, or **Skip** to do it later in Settings.
+
+### Build
+
 ```bash
-npm run package
+npm run package   # runnable app in out/
+npm run make      # installers in out/make/
 ```
-To generate installers for your target OS:
+
+Build each OS on that OS. On Arch, `npm run make` builds deb and rpm packages and needs:
+
 ```bash
-npm run make
+sudo pacman -S --needed dpkg fakeroot rpm-tools
 ```
-Completed binaries will be outputted to the `out/` directory.
+
+There is no Arch package yet, so on Arch use `npm run package` and run `out/my-tube-linux-x64/my-tube`.
+
+### Using your own tools (optional)
+
+In **Settings → Tool source** you can switch from **App tools** to **System tools**. System mode uses what is installed on your computer:
+
+```bash
+sudo pacman -S yt-dlp ffmpeg deno
+```
+
+If yt-dlp is missing in System mode, the app tries to install it with `pip`. If the chosen source can't be used, the app falls back to the other one and tells you.
 
 ---
 
-## 📂 Project Structure
+## Platform Support
 
-- 📁 [src/](file:///home/joejo/repos/my-tube/src) — Application source code.
-  - 📁 [components/](file:///home/joejo/repos/my-tube/src/components) — React UI components.
-    - 📄 [Home.jsx](file:///home/joejo/repos/my-tube/src/components/Home.jsx) — URL fetching and card rendering dashboard.
-    - 📄 [Sidebar.jsx](file:///home/joejo/repos/my-tube/src/components/Sidebar.jsx) — Sidebar navigation.
-    - 📄 [DownloaderCard.jsx](file:///home/joejo/repos/my-tube/src/components/DownloaderCard.jsx) — Single video downloader.
-    - 📄 [PlaylistCard.jsx](file:///home/joejo/repos/my-tube/src/components/PlaylistCard.jsx) — Playlist downloader.
-    - 📄 [Queue.jsx](file:///home/joejo/repos/my-tube/src/components/Queue.jsx) — View active concurrent download progress.
-    - 📄 [History.jsx](file:///home/joejo/repos/my-tube/src/components/History.jsx) — Download log with clean status flags.
-    - 📄 [Settings.jsx](file:///home/joejo/repos/my-tube/src/components/Settings.jsx) — Theme picker.
-  - 📁 [context/](file:///home/joejo/repos/my-tube/src/context) — Context providers.
-    - 📄 [AppContext.jsx](file:///home/joejo/repos/my-tube/src/context/AppContext.jsx) — Global state engine.
-  - 📄 [main.js](file:///home/joejo/repos/my-tube/src/main.js) — Electron main entry point.
-  - 📄 [preload.js](file:///home/joejo/repos/my-tube/src/preload.js) — IPC Context Bridge.
-  - 📄 [downloader.js](file:///home/joejo/repos/my-tube/src/downloader.js) — Spawns and manages `yt-dlp` processes.
-  - 📁 [themes/](file:///home/joejo/repos/my-tube/src/themes) — One CSS module per theme, plus the switcher.
-    - 📄 [themeManager.js](file:///home/joejo/repos/my-tube/src/themes/themeManager.js) — Theme list, switching and saving the choice.
-    - 📄 [classic.module.css](file:///home/joejo/repos/my-tube/src/themes/classic.module.css) — Original theme.
-    - 📄 [neumorphism.module.css](file:///home/joejo/repos/my-tube/src/themes/neumorphism.module.css) — Soft UI theme.
-  - 📄 [index.css](file:///home/joejo/repos/my-tube/src/index.css) — Theme-independent reset.
-- 📄 [package.json](file:///home/joejo/repos/my-tube/package.json) — Node.js manifest and scripts.
-- 📄 [forge.config.js](file:///home/joejo/repos/my-tube/forge.config.js) — Electron Forge packaging configuration.
+Only **Arch-based Linux** has been tested. Everything else is what the code and build config are set up for, and nobody has run it yet.
+
+| OS | CPU | Status | App tools | System tools | Build output |
+| --- | --- | --- | --- | --- | --- |
+| Arch Linux and derivatives | x86_64 | ✅ Tested | Yes | Yes | Packaged folder |
+| Debian, Ubuntu | x86_64 | 🟡 Untested | Yes | Yes | `.deb` |
+| Fedora, openSUSE | x86_64 | 🟡 Untested | Yes | Yes | `.rpm` |
+| Windows | x64 | 🟡 Untested | Yes | Yes | Squirrel installer |
+| macOS (Apple Silicon) | arm64 | 🟡 Untested | Yes | Yes | `.zip` |
+| macOS (Intel) | x86_64 | 🟡 Untested | Yes | Yes | `.zip` |
+| Linux on ARM | arm64 | 🟠 Untested, limited | No | Yes | Build it yourself |
+| Windows on ARM | arm64 | 🟠 Untested, limited | No | Yes | Build it yourself |
+
+Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first open.
 
 ---
 
-## 📄 License
-This project is licensed under the MIT License. See [package.json](file:///home/joejo/repos/my-tube/package.json) for details.
+## Architecture
+
+My-Tube is split into a React UI (renderer process) and a Node.js backend (main process). They only talk through the preload bridge.
+
+```mermaid
+flowchart TD
+    subgraph Renderer["Renderer process (React)"]
+        UI["Home · Queue · History · Settings"]
+        State["AppContext + useTools"]
+        UI <--> State
+    end
+
+    Bridge["preload.js<br/>window.electronAPI"]
+
+    subgraph Main["Main process (Node.js)"]
+        DL["downloader.js<br/>fetch info, run downloads"]
+        TM["tools.js<br/>find, install, update tools"]
+        DL -->|which yt-dlp to run| TM
+    end
+
+    State <-->|IPC| Bridge
+    Bridge <-->|IPC| DL
+    Bridge <-->|IPC| TM
+    DL -->|spawns| YT["yt-dlp"]
+    YT --> FF["FFmpeg / ffprobe"]
+    YT --> Deno["Deno"]
+    TM -->|downloads and verifies| Net["GitHub releases"]
+    YT --> Files["Downloads/Mytube"]
+```
+
+### Fetching a link
+
+1. The UI sends the URL through `fetchInfo`.
+2. `downloader.js` asks `tools.js` which yt-dlp to use.
+3. It runs `yt-dlp -J --flat-playlist` and reads the JSON.
+4. The UI shows a video card or a playlist card with the format choices.
+
+### Downloading
+
+1. The UI calls `startDownload` with the URL, format and job ID.
+2. `downloader.js` spawns yt-dlp. A playlist gets one process per item.
+3. Output lines are parsed for progress and sent back as `download-progress` events.
+4. `AppContext` updates the Queue, then moves finished or failed jobs to History (saved in `localStorage`).
+
+### Managing tools
+
+- **App source**: tools live in the `bin` folder inside the app's user data directory (`~/.config/my-tube/bin` on Linux).
+- **Verification**: every download is checked against a SHA-256 hash before use. FFmpeg, ffprobe and Deno are pinned versions. yt-dlp is the latest release and can be updated from Settings.
+- **System source**: tools are found on your `PATH`, with `python -m yt_dlp` as a second option for yt-dlp.
+
+### Project layout
+
+```text
+src/
+├── main.js              # Creates the window
+├── preload.js           # IPC bridge
+├── downloader.js        # Info fetching and downloads
+├── tools.js             # Tool discovery, install and update
+├── renderer.jsx         # React entry point
+├── App.jsx              # Page layout and navigation
+├── components/          # Pages, cards and tool setup UI
+├── context/             # AppContext and useTools
+└── themes/              # Theme manager and CSS modules
+forge.config.js          # Packaging configuration
+vite.*.config.mjs        # Vite builds for main, preload and renderer
+```
+
+---
+
+## License
+
+MIT, as declared in [package.json](package.json).

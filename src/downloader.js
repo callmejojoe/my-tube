@@ -1,7 +1,8 @@
-import { spawn, execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
+import { getToolStatus, installTools, resolveTools, updateYtDlp } from './tools.js';
 
 // Base directory for downloads
 const BASE_DOWNLOAD_DIR = path.join(os.homedir(), 'Downloads', 'Mytube');
@@ -14,28 +15,34 @@ const AUDIO_DIR = path.join(BASE_DOWNLOAD_DIR, 'audio');
 if (!fs.existsSync(VIDEO_DIR)) fs.mkdirSync(VIDEO_DIR, { recursive: true });
 if (!fs.existsSync(AUDIO_DIR)) fs.mkdirSync(AUDIO_DIR, { recursive: true });
 
-const ensureYtDlp = (event) => {
-  try {
-    execSync('which yt-dlp', { stdio: 'ignore' });
-  } catch (error) {
-    try {
-      execSync('python3 -m pip install yt-dlp --break-system-packages -q', { stdio: 'ignore' });
-    } catch (installError) {
-      const msg = 'yt-dlp is not installed and auto-install failed. Please install it manually: "pip3 install yt-dlp" or via your package manager.';
-      if (event) event.sender.send('ytdlp-error', msg);
-      console.error(msg);
-    }
-  }
+const NO_TOOLS_MESSAGE =
+  'yt-dlp is not available. Download the app tools in Settings, or install yt-dlp on this computer (for example "pip3 install yt-dlp").';
+
+// Runs yt-dlp from whichever source resolveTools picked
+const runYtDlp = (tools, args) => {
+  const fullArgs = [...tools.prefix, ...args];
+  console.log(`[yt-dlp:${tools.source}] Spawning: ${tools.cmd} ${fullArgs.join(' ')}`);
+  const proc = spawn(tools.cmd, fullArgs, { env: tools.env });
+  // Without a listener a failed spawn crashes the app. 'close' still fires.
+  proc.on('error', (error) => console.error(`[yt-dlp] Could not start: ${error.message}`));
+  return proc;
 };
 
 export const registerDownloaderHandlers = (ipcMain) => {
-  ipcMain.handle('api:info', async (event, url) => {
+  ipcMain.handle('tools:status', (event, preferred) => getToolStatus(preferred));
+  ipcMain.handle('tools:install', (event) =>
+    installTools((progress) => event.sender.send('tool-progress', progress)));
+  ipcMain.handle('tools:update', () => updateYtDlp());
+
+  ipcMain.handle('api:info', async (event, { url, toolSource }) => {
     console.log(`\n[IPC] Received 'api:info' request for URL: ${url}`);
-    ensureYtDlp(event);
-    return new Promise((resolve, reject) => {
-      const args = ['-J', '--flat-playlist', url];
-      console.log(`[yt-dlp] Spawning: yt-dlp ${args.join(' ')}`);
-      const proc = spawn('yt-dlp', args);
+    const tools = await resolveTools(toolSource);
+    if (!tools) {
+      event.sender.send('ytdlp-error', NO_TOOLS_MESSAGE);
+      return { error: NO_TOOLS_MESSAGE };
+    }
+    return new Promise((resolve) => {
+      const proc = runYtDlp(tools, ['-J', '--flat-playlist', url]);
       let stdout = '';
       let stderr = '';
 
@@ -103,13 +110,19 @@ export const registerDownloaderHandlers = (ipcMain) => {
     });
   });
 
-  ipcMain.handle('api:download', async (event, { url, format, jobId, isPlaylist }) => {
+  ipcMain.handle('api:download', async (event, { url, format, jobId, isPlaylist, toolSource }) => {
     console.log(`\n[IPC] Received 'api:download' request`);
     console.log(`      Job ID: ${jobId}`);
     console.log(`      URL: ${url}`);
     console.log(`      Format: ${format}`);
     console.log(`      Is Playlist: ${!!isPlaylist}`);
-    ensureYtDlp(event);
+    // Resolved once, so a whole playlist uses the same source
+    const tools = await resolveTools(toolSource);
+    if (!tools) {
+      // Reported as a failed job so it doesn't sit in the queue forever
+      event.sender.send('download-progress', { jobId, status: 'error', error: NO_TOOLS_MESSAGE });
+      return { jobId, status: 'error', error: NO_TOOLS_MESSAGE };
+    }
     
     const isAudio = format === 'mp3' || format.includes('bestaudio') && !format.includes('bestvideo') || format === 'bestaudio';
     const targetDir = isAudio ? AUDIO_DIR : VIDEO_DIR;
@@ -139,8 +152,7 @@ export const registerDownloaderHandlers = (ipcMain) => {
                 '-o', outputTemplate,
                 url
             ];
-        console.log(`[yt-dlp] Spawning: yt-dlp ${args.join(' ')}`);
-        const proc = spawn('yt-dlp', args);
+        const proc = runYtDlp(tools, args);
 
         proc.stdout.on('data', (data) => {
             const output = data.toString();
@@ -193,7 +205,7 @@ export const registerDownloaderHandlers = (ipcMain) => {
     } else {
         // Playlist handling
         const getEntries = () => new Promise((resolve, reject) => {
-            const p = spawn('yt-dlp', ['-J', '--flat-playlist', url]);
+            const p = runYtDlp(tools, ['-J', '--flat-playlist', url]);
             let out = '';
             p.stdout.on('data', d => out += d);
             p.on('close', code => {
@@ -250,7 +262,7 @@ export const registerDownloaderHandlers = (ipcMain) => {
                             entry.url
                         ];
                     
-                    const proc = spawn('yt-dlp', args);
+                    const proc = runYtDlp(tools, args);
                     
                     proc.stdout.on('data', (data) => {
                         const lines = data.toString().split('\n');

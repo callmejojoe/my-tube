@@ -543,3 +543,39 @@
   font-size: 0.85rem;
   opacity: 0.8;
 }
+
+/* Tool setup and tool source */
+
+.clearBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolSection {
+  width: 100%;
+  max-width: 600px;
+  margin-top: 2rem;
+}
+
+.toolNotice {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  max-width: 600px;
+}
+
+.toolList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.toolActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}

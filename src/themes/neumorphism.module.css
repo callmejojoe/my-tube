@@ -677,6 +677,42 @@
   font-size: 14px;
 }
 
+/* Tool setup and tool source */
+
+.clearBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolSection {
+  width: 100%;
+  margin-top: var(--s-6);
+}
+
+.toolNotice {
+  margin: var(--s-4) 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.toolList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.toolActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+}
+
 /* Narrow windows: sidebar moves to the top */
 @media (max-width: 680px) {
   .appContainer {

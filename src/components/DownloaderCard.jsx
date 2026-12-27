@@ -4,7 +4,7 @@ import { AppContext } from '../context/AppContext';
 export default function DownloaderCard({ videoInfo }) {
   const [format, setFormat] = useState(videoInfo.formats[0]?.id || 'best');
 
-  const { queueState, homeState, historyState, themeState } = useContext(AppContext);
+  const { queueState, homeState, historyState, themeState, toolsState } = useContext(AppContext);
   const { styles } = themeState;
   const { queue, setQueue } = queueState;
   const { history } = historyState;
@@ -27,7 +27,7 @@ export default function DownloaderCard({ videoInfo }) {
     }));
 
     try {
-      await window.electronAPI.startDownload({ url: videoInfo.webpage_url, format, jobId: jId });
+      await window.electronAPI.startDownload({ url: videoInfo.webpage_url, format, jobId: jId, toolSource: toolsState.source });
     } catch (err) {
       console.error(err);
     }
@@ -69,7 +69,7 @@ export default function DownloaderCard({ videoInfo }) {
             <option key={f.id} value={f.id}>{f.label}</option>
           ))}
         </select>
-        <button onClick={startDownload} disabled={isDownloading || realDone} className={styles.dlBtn}>
+        <button onClick={startDownload} disabled={isDownloading || realDone || !toolsState.status?.active} className={styles.dlBtn}>
           {isDownloading ? 'Downloading...' : realDone ? 'Downloaded' : 'Download'}
         </button>
       </div>

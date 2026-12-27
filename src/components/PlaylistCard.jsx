@@ -4,7 +4,7 @@ import { AppContext } from '../context/AppContext';
 export default function PlaylistCard({ videoInfo }) {
   const [format, setFormat] = useState(videoInfo.formats[0]?.id || 'bestvideo[height<=1080]+bestaudio/best');
   
-  const { homeState, queueState, historyState, themeState } = useContext(AppContext);
+  const { homeState, queueState, historyState, themeState, toolsState } = useContext(AppContext);
   const { styles } = themeState;
   const { activeJobId, setActiveJobId, downloadFetchId, setDownloadFetchId, fID, setFID } = homeState;
   const { queue, setQueue } = queueState;
@@ -30,7 +30,8 @@ export default function PlaylistCard({ videoInfo }) {
         url: videoInfo.webpage_url, 
         format, 
         jobId: jId, 
-        isPlaylist: true 
+        isPlaylist: true,
+        toolSource: toolsState.source
       });
       if (res.error) {
          console.error(res.error);
@@ -69,7 +70,7 @@ export default function PlaylistCard({ videoInfo }) {
             <option key={f.id} value={f.id}>{f.label}</option>
           ))}
         </select>
-        <button onClick={startDownload} disabled={isDownloading || isDone} className={styles.dlBtn}>
+        <button onClick={startDownload} disabled={isDownloading || isDone || !toolsState.status?.active} className={styles.dlBtn}>
           {isDownloading ? 'Downloading...' : isDone ? 'Downloaded' : 'Download All'}
         </button>
       </div>

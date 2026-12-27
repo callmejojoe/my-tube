@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useLayoutEffect } from 'react';
+import useTools from './useTools';
 import { applyTheme, getStoredThemeId, getTheme, storeThemeId } from '../themes/themeManager';
 
 export const AppContext = createContext();
@@ -13,6 +14,9 @@ export const AppProvider = ({ children }) => {
     applyTheme(themeId);
     storeThemeId(themeId);
   }, [themeId]);
+
+  // Lives here so an install keeps its progress across page switches
+  const toolsState = useTools();
 
   // Home page state
   const [url, setUrl] = useState('');
@@ -105,6 +109,7 @@ export const AppProvider = ({ children }) => {
         fID,
         setFID,
       },
+      toolsState,
       queueState: { queue, setQueue },
       historyState: { history, setHistory },
       themeState: { themeId, setThemeId, styles }
